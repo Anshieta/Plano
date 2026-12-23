@@ -1,0 +1,10 @@
+{
+  "name": "Livre — Controle financeiro",
+  "short_name": "Livre",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d1411",
+  "theme_color": "#101713",
+  "lang": "pt-BR",
+  "description": "Organize dívidas, orçamento e simulações de quitação."
+}

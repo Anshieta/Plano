@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101713">
+<title>Livre — Controle financeiro</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#0d1411;--panel:#17221c;--panel2:#1d2b23;--line:#2b3a30;--txt:#f1f6f2;--muted:#9aada0;--green:#a9dfb7;--green2:#244b34;--red:#ff9b9b;--amber:#f2cb7b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 18px 14px;max-width:900px;margin:auto;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:26px;font-weight:800;letter-spacing:-1px}.logo span{color:var(--green)}.sub{color:var(--muted);font-size:12px}
+main{max-width:900px;margin:auto;padding:0 14px 40px}.hero{background:linear-gradient(135deg,#1b3023,#142019);border:1px solid #34513d;border-radius:22px;padding:20px;margin-bottom:14px}
+.eyebrow{font-size:11px;letter-spacing:1.2px;color:#b9d8c2;font-weight:700}.big{font-size:34px;font-weight:800;letter-spacing:-1px;margin:6px 0}
+.progress{height:9px;background:#34483a;border-radius:20px;overflow:hidden;margin:15px 0 8px}.bar{height:100%;background:var(--green);width:0%;transition:width .2s}
+.row{display:flex;gap:10px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}.stat{background:#ffffff0b;padding:12px;border-radius:13px}.stat small{display:block;color:#b8c9bd}.stat strong{font-size:19px}
+.tabs{display:flex;gap:7px;overflow:auto;padding:4px 0 14px}.tab{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:10px 13px;border-radius:12px;font-weight:650}.tab.active{background:var(--green2);color:var(--green);border-color:#426b4e}
+.panel{display:none;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:13px}.panel.active{display:block}
+h2{font-size:18px;margin:0 0 13px}h3{font-size:14px;margin:17px 0 8px;color:#dbe9df}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,select{width:100%;background:#0e1712;border:1px solid #34453a;color:var(--txt);padding:12px;border-radius:11px;font:inherit;outline:none}input:focus,select:focus{border-color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.btn{border:0;background:var(--green);color:#102016;font-weight:800;padding:12px 15px;border-radius:12px;margin-top:13px;width:100%;font-size:14px}.btn.secondary{background:#26372c;color:var(--green);border:1px solid #3a5542}.btn.danger{background:#482626;color:#ffc0c0}
+.muted{color:var(--muted);font-size:12px;line-height:1.5}.item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:10px}.item:last-child{border:0}.item small{display:block;color:var(--muted);margin-top:3px}.amount{font-weight:750;text-align:right}.pill{font-size:11px;padding:4px 8px;border-radius:20px;background:#26372c;color:var(--green)}
+.result{background:#0e1712;border:1px solid var(--line);border-radius:13px;padding:13px;margin-top:12px;line-height:1.55}.good{color:var(--green)}.warn{color:var(--amber)}.bad{color:var(--red)}
+footer{max-width:900px;margin:auto;padding:0 18px 30px;color:var(--muted);font-size:11px}
+@media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}.grid.three{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><div><div class="logo">Livre<span>.</span></div><div class="sub">Seu caminho para sair das dívidas</div></div><span class="pill">Versão inicial</span></header>
+<main>
+<section class="hero">
+<div class="eyebrow">SALDO DE DÍVIDAS</div><div class="big" id="totalDebt">R$ 3.000,00</div>
+<div class="progress"><div class="bar" id="progressBar"></div></div>
+<div class="row" style="justify-content:space-between"><small class="sub" id="progressText">0% quitado</small><small class="sub">Meta: R$ 0,00</small></div>
+<div class="stats">
+<div class="stat"><small>Já pago</small><strong id="paidTotal">R$ 0,00</strong></div>
+<div class="stat"><small>Falta pagar</small><strong id="remaining">R$ 3.000,00</strong></div>
+<div class="stat"><small>Renda disponível</small><strong id="availableTop">—</strong></div>
+<div class="stat"><small>Pagamento mensal</small><strong id="monthlyTop">—</strong></div>
+</div>
+</section>
+<nav class="tabs">
+<button class="tab active" data-tab="overview">Visão geral</button><button class="tab" data-tab="debt">Dívidas</button><button class="tab" data-tab="budget">Orçamento</button><button class="tab" data-tab="fgts">FGTS</button><button class="tab" data-tab="history">Histórico</button>
+</nav>
+<section class="panel active" id="overview">
+<h2>Seu plano de quitação</h2><p class="muted">Registre os números reais. O Livre não acessa seu banco nem consulta seu FGTS automaticamente.</p>
+<div class="grid">
+<div><label>Saldo devedor atual (R$)</label><input id="debtBalance" type="number" min="0" step=".01" value="3000"></div>
+<div><label>Valor já pago (R$)</label><input id="alreadyPaid" type="number" min="0" step=".01" value="0"></div>
+<div><label>Parcela mensal (R$)</label><input id="monthlyPayment" type="number" min="0" step=".01" placeholder="Ex.: 287,82"></div>
+<div><label>Renda disponível por mês (R$)</label><input id="availableIncome" type="number" min="0" step=".01" placeholder="Depois das despesas essenciais"></div>
+</div>
+<button class="btn" id="saveOverview">Salvar atualização</button>
+<div class="result" id="overviewResult">Preencha sua parcela e sua renda disponível para estimar o prazo de quitação.</div>
+</section>
+<section class="panel" id="debt">
+<h2>Registrar pagamento</h2>
+<div class="grid">
+<div><label>Valor pago (R$)</label><input id="paymentAmount" type="number" min=".01" step=".01" placeholder="Ex.: 150"></div>
+<div><label>Data</label><input id="paymentDate" type="date"></div>
+</div>
+<label>Observação</label><input id="paymentNote" placeholder="Ex.: parcela, amortização, desconto...">
+<button class="btn" id="addPayment">Adicionar pagamento</button>
+<div class="result muted">Pagamentos registrados reduzem o saldo informado. Confira o saldo atualizado no extrato do credor, pois juros e encargos podem alterar o valor.</div>
+</section>
+<section class="panel" id="budget">
+<h2>Orçamento mensal</h2>
+<div class="grid three">
+<div><label>Salário líquido (R$)</label><input id="salary" type="number" min="0" step=".01" placeholder="0,00"></div>
+<div><label>Despesas essenciais (R$)</label><input id="essentials" type="number" min="0" step=".01" placeholder="0,00"></div>
+<div><label>Outras despesas (R$)</label><input id="otherExpenses" type="number" min="0" step=".01" placeholder="0,00"></div>
+</div>
+<button class="btn" id="saveBudget">Calcular dinheiro disponível</button>
+<div class="result" id="budgetResult">O cálculo considera salário líquido menos despesas informadas. Preserve uma reserva para imprevistos.</div>
+</section>
+<section class="panel" id="fgts">
+<h2>Simulador de antecipação do FGTS</h2>
+<p class="muted">Compare o dinheiro líquido recebido com o total que ficará comprometido. Não informe CPF, senha ou dados de acesso.</p>
+<div class="grid">
+<div><label>Valor líquido que receberia (R$)</label><input id="fgtsNet" type="number" min="0" step=".01" placeholder="Ex.: 1200"></div>
+<div><label>Total comprometido no FGTS (R$)</label><input id="fgtsCost" type="number" min="0" step=".01" placeholder="Ex.: 1500"></div>
+<div><label>Desconto para quitar sua dívida à vista (R$)</label><input id="settlement" type="number" min="0" step=".01" placeholder="Ex.: 2800"></div>
+<div><label>Saldo devedor da dívida (R$)</label><input id="fgtsDebt" type="number" min="0" step=".01" value="3000"></div>
+</div>
+<button class="btn" id="compareFgts">Comparar antecipação</button>
+<div class="result" id="fgtsResult">A comparação considera o custo total que você comprometeria no FGTS, não apenas a taxa anunciada. Inclua também tarifas ou outros encargos se houver.</div>
+</section>
+<section class="panel" id="history">
+<h2>Histórico de pagamentos</h2><div id="historyList" class="muted">Nenhum pagamento registrado ainda.</div>
+<button class="btn secondary" id="exportData">Exportar meus dados (JSON)</button>
+<button class="btn danger" id="resetData">Apagar dados deste aparelho</button>
+<p class="muted">Seus dados ficam salvos localmente neste navegador. Limpar os dados do navegador pode apagá-los. Exporte um backup regularmente.</p>
+</section>
+</main>
+<footer>Versão inicial do Livre • Ferramenta de organização, não é instituição financeira nem consultoria financeira. Confira taxas, CET, saldo de quitação e condições diretamente com o credor e a instituição do FGTS.</footer>
+<script>
+const $=id=>document.getElementById(id), money=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+let data={balance:3000,paid:0,monthly:0,available:0,payments:[],budget:{salary:0,essentials:0,other:0}};
+try{data={...data,...JSON.parse(localStorage.getItem('livreData')||'{}')}}catch(e){}
+function persist(){localStorage.setItem('livreData',JSON.stringify(data));render()}
+function render(){
+$('totalDebt').textContent=money(data.balance);$('paidTotal').textContent=money(data.paid);$('remaining').textContent=money(data.balance);$('availableTop').textContent=data.available?money(data.available):'—';$('monthlyTop').textContent=data.monthly?money(data.monthly):'—';
+let pct=data.paid+data.balance>0?Math.min(100,data.paid/(data.paid+data.balance)*100):100;$('progressBar').style.width=pct+'%';$('progressText').textContent=pct.toFixed(1).replace('.',',')+'% quitado';
+$('debtBalance').value=data.balance;$('alreadyPaid').value=data.paid;$('monthlyPayment').value=data.monthly||'';$('availableIncome').value=data.available||'';
+$('historyList').innerHTML=data.payments.length?data.payments.slice().reverse().map(p=>`<div class="item"><div><strong>${p.date||'Sem data'}</strong><small>${escapeHtml(p.note||'Pagamento')}</small></div><div class="amount good">${money(p.amount)}</div></div>`).join(''):'Nenhum pagamento registrado ainda.';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(''+b.dataset.tab).classList.add('active')}));
+$('saveOverview').onclick=()=>{data.balance=+$('debtBalance').value||0;data.paid=+$('alreadyPaid').value||0;data.monthly=+$('monthlyPayment').value||0;data.available=+$('availableIncome').value||0;persist();let m=data.monthly; $('overviewResult').innerHTML=m>0?`Com parcela de <b>${money(m)}</b>, sem considerar novos juros ou encargos, a estimativa simples é de <b>${Math.ceil(data.balance/m)} meses</b>. ${data.available&&m>data.available?'<span class="bad">Atenção: a parcela supera sua renda disponível informada.</span>':'Confira se a parcela cabe no orçamento sem consumir sua reserva.'}`:'Informe a parcela mensal para estimar o prazo.'};
+$('addPayment').onclick=()=>{let amount=+$('paymentAmount').value;if(!(amount>0)){alert('Informe um valor válido.');return}data.payments.push({amount,date:$('paymentDate').value,note:$('paymentNote').value});data.paid+=amount;data.balance=Math.max(0,data.balance-amount);$('paymentAmount').value='';$('paymentNote').value='';persist();alert('Pagamento registrado. Confira o saldo atualizado com o credor.')};
+$('saveBudget').onclick=()=>{let s=+$('salary').value||0,e=+$('essentials').value||0,o=+$('otherExpenses').value||0;data.budget={salary:s,essentials:e,other:o};data.available=Math.max(0,s-e-o);persist();$('availableIncome').value=data.available;$('budgetResult').innerHTML=`Disponível estimado: <b class="good">${money(data.available)}</b><br>Salário líquido: ${money(s)} • Despesas: ${money(e+o)}<br><span class="muted">Não comprometa todo o valor disponível: mantenha margem para imprevistos.</span>`};
+$('compareFgts').onclick=()=>{let net=+$('fgtsNet').value||0,cost=+$('fgtsCost').value||0,settle=+$('settlement').value||0,debt=+$('fgtsDebt').value||0;let short=Math.max(0,debt-net),gain=debt-settle;let msg=`Você receberia ${money(net)} e comprometeria ${money(cost)} do FGTS. Custo implícito da antecipação: ${money(Math.max(0,cost-net))}.`;if(settle>0)msg+=`<br>Desconto informado para quitação: ${money(gain)}.`;if(net>=settle&&settle>0){msg+=`<br><b class="${cost<=net?'good':'warn'}">Compare: o custo total do FGTS (${money(cost)}) precisa ser menor que o custo de continuar pagando a dívida. O desconto à vista seria ${money(gain)}.</b>`}else msg+=`<br><span class="warn">O valor líquido não cobre a quitação informada; você ainda precisaria de ${money(short)} para cobrir o saldo cheio.</span>`;msg+='<br><span class="muted">Esta é uma triagem, não uma decisão automática. Precisamos comparar CET, parcelas futuras, descontos e efeitos sobre o saque-aniversário.</span>';$('fgtsResult').innerHTML=msg};
+$('exportData').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='livre-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('resetData').onclick=()=>{if(confirm('Apagar todos os dados salvos neste aparelho? Exporte um backup antes, se necessário.')){localStorage.removeItem('livreData');location.reload()}};
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script>
+</body></html>
